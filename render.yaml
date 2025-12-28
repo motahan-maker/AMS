@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: airline-management-system
+    env: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn airline_management_system.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ams-db
+          property: connectionString
+      - key: STRIPE_PUBLIC_KEY
+        value: "your_stripe_public_key"
+      - key: STRIPE_SECRET_KEY
+        value: "your_stripe_secret_key"
+
+databases:
+  - name: ams-db
+    plan: free
