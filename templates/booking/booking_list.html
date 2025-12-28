@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>My Bookings</h1>
+    {% if bookings %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Flight</th>
+                    <th>Route</th>
+                    <th>Departure</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.id }}</td>
+                    <td>{{ booking.flight.flight_number }}</td>
+                    <td>{{ booking.flight.departure_airport.iata_code }} to {{ booking.flight.arrival_airport.iata_code }}</td>
+                    <td>{{ booking.flight.departure_time }}</td>
+                    <td>
+                        {% if booking.status == 'Pending' %}
+                            <span class="badge bg-warning text-dark">{{ booking.status }}</span>
+                        {% elif booking.status == 'Confirmed' %}
+                            <span class="badge bg-success">{{ booking.status }}</span>
+                        {% elif booking.status == 'Cancelled' %}
+                            <span class="badge bg-danger">{{ booking.status }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ booking.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'booking:detail' booking.id %}" class="btn btn-info btn-sm">View Detail</a>
+                        {% if booking.status == 'Pending' %}
+                            <a href="{% url 'payment:process' booking.id %}" class="btn btn-success btn-sm">Pay Now</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You have no bookings yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

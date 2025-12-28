@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Detail{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Booking Detail ({{ booking.id }})</h1>
+    <p>Flight: {{ booking.flight.flight_number }}</p>
+    <p>Route: {{ booking.flight.departure_airport.iata_code }} to {{ booking.flight.arrival_airport.iata_code }}</p>
+    <p>Departure: {{ booking.flight.departure_time }}</p>
+    <p>Passengers: {{ booking.number_of_passengers }}</p>
+    <p>Status:
+        {% if booking.status == 'Pending' %}
+            <span class="badge bg-warning text-dark">{{ booking.status }}</span>
+        {% elif booking.status == 'Confirmed' %}
+            <span class="badge bg-success">{{ booking.status }}</span>
+        {% elif booking.status == 'Cancelled' %}
+            <span class="badge bg-danger">{{ booking.status }}</span>
+        {% else %}
+            <span class="badge bg-secondary">{{ booking.status }}</span>
+        {% endif %}
+    </p>
+
+    {% if booking.status == 'Pending' %}
+        <a href="{% url 'payment:process' booking.id %}" class="btn btn-success">Pay Now</a>
+    {% elif booking.status == 'Confirmed' %}
+        <form method="POST" action="{% url 'booking:cancel' booking.id %}" id="cancel-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" onclick="return confirmCancel()">Cancel Booking</button>
+        </form>
+    {% endif %}
+</div>
+
+<script>
+function confirmCancel() {
+   return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');
+}
+</script>
+{% endblock %}

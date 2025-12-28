@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Process Payment{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="form-container">
+                <h3 class="text-center mb-4"><i class="fas fa-credit-card"></i> Complete Your Payment</h3>
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-plane"></i> Booking Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Flight:</strong> {{ booking.flight.flight_number }}</p>
+                                <p><strong>From:</strong> {{ booking.flight.departure_airport.iata_code }} - {{ booking.flight.departure_airport.city }}</p>
+                                <p><strong>To:</strong> {{ booking.flight.arrival_airport.iata_code }} - {{ booking.flight.arrival_airport.city }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Departure:</strong> {{ booking.flight.departure_time|date:"M d, Y H:i" }}</p>
+                                <p><strong>Passengers:</strong> {{ booking.number_of_passengers }}</p>
+                                <p><strong>Total Amount:</strong> <span class="h4 text-success">${{ amount }}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post" id="payment-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="card-number" class="form-label">Credit or Debit Card Number</label>
+                        <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry" class="form-label">Expiry Date</label>
+                            <input type="text" class="form-control" id="expiry" placeholder="MM/YY" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="cvv" class="form-label">CVV</label>
+                            <input type="text" class="form-control" id="cvv" placeholder="123" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100" id="submit-button">
+                        <i class="fas fa-lock"></i> Pay ${{ amount }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Simple form validation for demo purposes
+document.getElementById('payment-form').addEventListener('submit', function(event) {
+    var submitButton = document.getElementById('submit-button');
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    // Simulate processing delay
+    setTimeout(function() {
+        // Always succeed for demo purposes
+        submitButton.innerHTML = '<i class="fas fa-check"></i> Payment Successful!';
+        // Form will submit after this
+    }, 1000);
+});
+</script>
+{% endblock %}
